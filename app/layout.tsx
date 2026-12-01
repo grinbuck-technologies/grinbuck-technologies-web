@@ -1,62 +1,47 @@
 import type { Metadata } from "next";
-import localFont from "next/font/local";
 import { Noto_Sans, Noto_Sans_Mono } from "next/font/google";
 import { SmoothScroll } from "@/components/SmoothScroll";
+import { SITE_DESCRIPTION, SITE_LEGAL_NAME, SITE_URL } from "@/lib/constants";
 import "./globals.css";
 
-const display = localFont({
-  src: "../public/fonts/GeneralSans-Variable.woff2",
-  variable: "--font-display",
-  weight: "200 700",
-  display: "swap",
-});
-
-// Scoped to the "Serious Tech. Serious Fun." redesign (homepage, /grinbuck3d,
-// /grinbuck3d/clickit) via the --font-noto-sans variable — /about and the
-// rest of the site keep --font-display (GeneralSans). 800 is available for
-// the hero; 400/700 cover body copy and other headings.
 const notoSans = Noto_Sans({
   subsets: ["latin"],
-  weight: ["400", "700", "800"],
+  weight: ["400", "500", "600", "700", "800"],
   variable: "--font-noto-sans",
   display: "swap",
 });
 
-// Backs the canonical --font-mono variable (see globals.css) — used for
-// eyebrows/section labels/metadata across the same three redesign pages.
 const notoSansMono = Noto_Sans_Mono({
   subsets: ["latin"],
-  weight: ["400", "500", "700"],
+  weight: ["400", "500"],
   variable: "--font-noto-mono",
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://grinbuck.com"),
-  title: "Grinbuck Technologies Inc.",
-  description:
-    "Grinbuck Technologies builds hardware and software products in Victoria, BC, and runs a two-way trade venture between India and Canada.",
+  metadataBase: new URL(SITE_URL),
+  title: SITE_LEGAL_NAME,
+  description: SITE_DESCRIPTION,
   openGraph: {
-    title: "Grinbuck Technologies Inc.",
-    description:
-      "Grinbuck Technologies builds hardware and software products in Victoria, BC, and runs a two-way trade venture between India and Canada.",
-    url: "https://grinbuck.com",
-    siteName: "Grinbuck Technologies Inc.",
+    title: SITE_LEGAL_NAME,
+    description: SITE_DESCRIPTION,
+    url: SITE_URL,
+    siteName: SITE_LEGAL_NAME,
     images: [{ url: "/og-image.png", width: 1200, height: 630 }],
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Grinbuck Technologies Inc.",
-    description:
-      "Grinbuck Technologies builds hardware and software products in Victoria, BC, and runs a two-way trade venture between India and Canada.",
+    title: SITE_LEGAL_NAME,
+    description: SITE_DESCRIPTION,
     images: ["/og-image.png"],
   },
 };
 
 /**
- * Root layout for every route: loads the display/mono fonts, sets shared
- * `<html>`/`<body>` metadata, and wraps all page content in SmoothScroll.
+ * Root layout for every route: loads Noto Sans and Noto Sans Mono, sets
+ * shared `<html>`/`<body>` metadata, and wraps all page content in
+ * SmoothScroll.
  *
  * @param children - The active route's rendered page content.
  */
@@ -64,20 +49,14 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html
-      lang="en"
-      className={`${display.variable} ${notoSans.variable} ${notoSansMono.variable}`}
-    >
+    <html lang="en" className={`${notoSans.variable} ${notoSansMono.variable}`}>
       <head>
-        {/* Blocking, runs before paint — disables the browser's own
-            scroll-restoration-on-reload/back-forward so a reload always
-            starts at the top instead of snapping back to wherever the tab
-            last scrolled. Must run this early (not in a useEffect, which
-            fires after the browser's restoration already happened) and on
-            every load, since scrollRestoration resets to "auto" per
-            navigation. Lenis adopts whatever scroll position already
-            exists on mount rather than resetting it, so without this the
-            restored position sticks. */}
+        {/* Blocking, runs before paint: disables the browser's own scroll
+            restoration so a reload always starts at the top. It must run
+            this early (a useEffect fires after the browser has already
+            restored) and on every load, since scrollRestoration resets per
+            navigation. Lenis adopts whatever scroll position exists on
+            mount, so without this the restored position sticks. */}
         <script
           dangerouslySetInnerHTML={{
             __html:

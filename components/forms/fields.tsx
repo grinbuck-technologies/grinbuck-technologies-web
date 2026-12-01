@@ -1,26 +1,28 @@
+import type { CSSProperties } from "react";
 import type { FormState } from "@/lib/actions/formState";
+import { MONO_LABEL_STYLE } from "@/lib/typography";
 
-const labelStyle: React.CSSProperties = {
+const LABEL_STYLE: CSSProperties = {
+  ...MONO_LABEL_STYLE,
   display: "block",
-  fontFamily: "var(--font-noto-sans)",
-  fontWeight: 700,
-  fontSize: "0.875rem",
-  color: "var(--color-ink)",
-  marginBottom: "0.375rem",
+  color: "var(--color-subhead)",
+  marginBottom: "0.5rem",
 };
 
-const controlStyle: React.CSSProperties = {
+const CONTROL_STYLE: CSSProperties = {
   width: "100%",
-  fontFamily: "var(--font-noto-sans)",
-  fontWeight: 400,
+  fontFamily: "var(--font-sans)",
   fontSize: "0.9375rem",
   color: "var(--color-ink)",
   background: "var(--color-paper)",
-  border: "1px solid var(--color-hairline)",
-  borderRadius: "8px",
-  padding: "0.75rem 0.875rem",
+  border: "1px solid var(--color-hairline-strong)",
+  borderRadius: 0,
+  padding: "0.875rem 1rem",
   boxSizing: "border-box",
 };
+
+const TEXTAREA_ROWS = 5;
+const REQUIRED_MARK = " *";
 
 type FieldProps = {
   label: string;
@@ -30,21 +32,27 @@ type FieldProps = {
   type?: "text" | "email";
 };
 
-/** Labeled single-line text/email input, styled to match the site's form system. */
+function FieldLabel({ label, name, required }: Pick<FieldProps, "label" | "name" | "required">) {
+  return (
+    <label htmlFor={name} style={LABEL_STYLE}>
+      {label}
+      {required ? REQUIRED_MARK : ""}
+    </label>
+  );
+}
+
+/** Labeled single-line text or email input. */
 export function TextField({ label, name, required, placeholder, type = "text" }: FieldProps) {
   return (
     <div>
-      <label htmlFor={name} style={labelStyle}>
-        {label}
-        {required ? " *" : ""}
-      </label>
+      <FieldLabel label={label} name={name} required={required} />
       <input
         id={name}
         name={name}
         type={type}
         required={required}
         placeholder={placeholder}
-        style={controlStyle}
+        style={CONTROL_STYLE}
         className="form-control"
       />
     </div>
@@ -52,25 +60,17 @@ export function TextField({ label, name, required, placeholder, type = "text" }:
 }
 
 /** Labeled multi-line text input. */
-export function TextareaField({
-  label,
-  name,
-  placeholder,
-  required,
-}: Omit<FieldProps, "type">) {
+export function TextareaField({ label, name, placeholder, required }: Omit<FieldProps, "type">) {
   return (
     <div>
-      <label htmlFor={name} style={labelStyle}>
-        {label}
-        {required ? " *" : ""}
-      </label>
+      <FieldLabel label={label} name={name} required={required} />
       <textarea
         id={name}
         name={name}
         required={required}
         placeholder={placeholder}
-        rows={4}
-        style={{ ...controlStyle, resize: "vertical" }}
+        rows={TEXTAREA_ROWS}
+        style={{ ...CONTROL_STYLE, resize: "vertical" }}
         className="form-control"
       />
     </div>
@@ -86,29 +86,30 @@ type SelectFieldProps = {
   onChange?: (value: string) => void;
 };
 
-/** Labeled select dropdown. Pass `value`/`onChange` to make it controlled (e.g. to conditionally reveal a follow-up field). */
+/**
+ * Labeled select dropdown. Pass `value`/`onChange` to make it controlled,
+ * e.g. to reveal a follow-up field for "Other".
+ */
 export function SelectField({ label, name, required, options, value, onChange }: SelectFieldProps) {
   return (
     <div>
-      <label htmlFor={name} style={labelStyle}>
-        {label}
-        {required ? " *" : ""}
-      </label>
+      <FieldLabel label={label} name={name} required={required} />
       <select
         id={name}
         name={name}
         required={required}
-        style={controlStyle}
+        style={CONTROL_STYLE}
         className="form-control"
         value={value}
-        onChange={onChange ? (e) => onChange(e.target.value) : undefined}
+        defaultValue={value === undefined ? "" : undefined}
+        onChange={onChange ? (event) => onChange(event.target.value) : undefined}
       >
         <option value="" disabled>
           Choose one
         </option>
-        {options.map((opt) => (
-          <option key={opt.value} value={opt.value}>
-            {opt.label}
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
           </option>
         ))}
       </select>
@@ -116,26 +117,25 @@ export function SelectField({ label, name, required, options, value, onChange }:
   );
 }
 
-/** Submit button that reflects `useActionState`'s pending status. */
+/** Square submit button that reflects `useActionState`'s pending status. */
 export function SubmitButton({ pending, label }: { pending: boolean; label: string }) {
   return (
     <button
       type="submit"
       disabled={pending}
-      className="btn-cta"
+      className="btn-cta btn-cta-brand"
       style={{
         display: "inline-flex",
         alignItems: "center",
-        gap: "0.5rem",
-        padding: "0.875rem 1.75rem",
-        background: "var(--color-brand)",
+        minHeight: "52px",
+        padding: "0 1.75rem",
+        background: "var(--color-brand-on-dark)",
         color: "var(--color-paper)",
-        fontFamily: "var(--font-noto-sans)",
+        fontFamily: "var(--font-sans)",
         fontSize: "0.9375rem",
         fontWeight: 700,
-        letterSpacing: "-0.01em",
         border: "none",
-        borderRadius: "6px",
+        borderRadius: 0,
         cursor: pending ? "default" : "pointer",
         opacity: pending ? 0.65 : 1,
       }}
@@ -145,7 +145,7 @@ export function SubmitButton({ pending, label }: { pending: boolean; label: stri
   );
 }
 
-/** Success/error banner rendered from a form's `useActionState` result. */
+/** Success or error banner rendered from a form's `useActionState` result. */
 export function FormStatusMessage({ state }: { state: FormState }) {
   if (state.status === "idle") return null;
 
@@ -154,11 +154,10 @@ export function FormStatusMessage({ state }: { state: FormState }) {
     <div
       role="status"
       style={{
-        borderRadius: "12px",
         padding: "1rem 1.25rem",
-        background: isSuccess ? "var(--color-brand-tint)" : "#FBEAEA",
+        border: `1px solid ${isSuccess ? "var(--color-brand-on-dark)" : "var(--color-hairline-strong)"}`,
+        background: isSuccess ? "var(--color-brand-glow)" : "var(--color-error-surface)",
         color: "var(--color-ink)",
-        fontFamily: "var(--font-noto-sans)",
         fontSize: "0.9375rem",
         lineHeight: 1.5,
       }}

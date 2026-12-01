@@ -8,14 +8,10 @@ export const metadata: Metadata = {
     "Request a custom ClickIT pilot kit quote for your school, daycare, or institution.",
 };
 
-/** `/grinbuck3d/clickit/pilot-kit` route — institution pilot-kit quote request form. */
+/** `/grinbuck3d/clickit/pilot-kit` route: institution pilot-kit quote request form. */
 export default function PilotKitPage() {
   return (
     <FormPageLayout
-      navLinks={[
-        { label: "ClickIT", href: "/grinbuck3d/clickit" },
-        { label: "Home", href: "/" },
-      ]}
       eyebrow="ClickIT / Pilot Kit Request"
       heading="Bring ClickIT to your space."
       intro={[

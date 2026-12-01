@@ -1,202 +1,141 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { Nav } from "@/components/Nav";
-import { SECTION_MAX_WIDTH, SECTION_PADDING_X } from "@/lib/constants";
-import sarshadPortrait from "./images/sarshad-portrait.jpeg";
-import kavitaPortrait from "./images/kavita-portrait.jpeg";
+import { PageShell } from "@/components/PageShell";
+import { CtaButton } from "@/components/CtaButton";
+import { Eyebrow } from "@/components/Eyebrow";
+import { ScanLine } from "@/components/motion/ScanLine";
+import { ABOUT_CTA_HEADING, ABOUT_CTA_LABEL, ABOUT_EYEBROW, ABOUT_HEADING, TEAM } from "@/lib/content/about";
+import { BAND_STYLE, BLUEPRINT_GRID_STYLE, CONTAINER_STYLE, SECTION_STYLE } from "@/lib/styles";
+import {
+  BODY_STYLE,
+  DISPLAY_HEADING_STYLE,
+  MONO_LABEL_STYLE,
+  SUBSECTION_HEADING_STYLE,
+} from "@/lib/typography";
 
 export const metadata: Metadata = {
-  title: "About our team — Grinbuck Technologies Inc.",
-  description:
-    "Meet the founders of Grinbuck Technologies — Sarshad Abubaker and Kavita Uttam.",
+  title: "About our team: Grinbuck Technologies Inc.",
+  description: "Meet the founders of Grinbuck Technologies, Sarshad Abubaker and Kavita Uttam.",
 };
 
-type TeamMember = {
-  name: string;
-  title: string;
-  bio: string;
-  credentials: string;
-  portrait: typeof sarshadPortrait;
-  portraitAlt: string;
-};
+const PORTRAIT_SIZES = "(max-width: 768px) 100vw, 380px";
 
-const TEAM: TeamMember[] = [
-  {
-    name: "Sarshad Abubaker",
-    title: "Founder & CEO",
-    bio: "Sarshad is a software developer and entrepreneur with over a decade of experience across enterprise engineering, academic research, and building companies of his own. He spent nearly a decade at Latitude Geographics (later VertiGis North America) as a software developer, designing and shipping features for the company's flagship HTML5 web mapping application and API, solving complex architectural problems and keeping the platform stable across browsers, operating systems, and hardware. Before that, he was a research assistant and teaching assistant at the University of Victoria, researching finite-automata cryptography, social networks, and smart grid security, and co-authoring two peer-reviewed academic papers. He also contributed security architecture to a Nokia University Relations project on privacy-preserving smartphone applications. He holds a Master's in Computer Science from the University of Victoria and a Master's in Information Technology from De Montfort University (UK), where he was named Best IT Master's Student. His interest in emerging technology runs deeper than software alone — between 2017 and 2018 he ran his own cryptocurrency mining operation, and he's remained a keen follower of the space since.",
-    credentials:
-      "Victoria, BC · MSc Computer Science, University of Victoria · MSc IT, De Montfort University",
-    portrait: sarshadPortrait,
-    portraitAlt: "Portrait of Sarshad Abubaker",
-  },
-  {
-    name: "Kavita Uttam",
-    title: "Co-Founder & Director",
-    bio: "Kavita built her career in healthcare operations across 17 years in clinical leadership and nuclear medicine safety, work that leaves no room for error. She has served as Assistant Supervisor and Radiation Safety Officer in nuclear medicine, roles built on rigorous clinical operations, team leadership, and stakeholder management. Her professional path has also included customer service experience at JPMorgan Chase. She holds a BSc in Biology from UBC, honours training in Nuclear Medicine from BCIT, and advanced technical certifications in CT, PET, and RSO from CAMRT. Having lived in multiple countries and attended schools around the world, she brings deep cultural fluency and a naturally social, inclusive mindset. This global perspective, combined with a compassionate, intuitive approach built through years in patient care, shapes how she builds inclusive environments and connects with diverse teams and clients.",
-    credentials: "Victoria, BC · BSc Biology, UBC · Honours, Nuclear Medicine, BCIT",
-    portrait: kavitaPortrait,
-    portraitAlt: "Portrait of Kavita Uttam",
-  },
-];
-
-/** `/about` route — team roster page, linked from the homepage's About teaser and the site nav. */
+/** `/about` route: the founding team, one profile row per entry in `TEAM`. */
 export default function AboutPage() {
   return (
-    <div>
-      <Nav homeHref="/" links={[{ label: "Home", href: "/" }]} />
-      <main
-        style={{
-          padding: `clamp(5rem, 12vh, 8rem) ${SECTION_PADDING_X}`,
-          background: "var(--color-paper)",
-          display: "flex",
-          justifyContent: "center",
-        }}
-      >
-        <div style={{ maxWidth: SECTION_MAX_WIDTH, width: "100%" }}>
-          <h1
+    <PageShell>
+      <section style={{ ...BLUEPRINT_GRID_STYLE, borderBottom: "1px solid var(--color-hairline)" }}>
+        <div
+          style={{
+            ...CONTAINER_STYLE,
+            paddingBlock: "clamp(4rem, 10vw, 7rem)",
+            display: "flex",
+            flexDirection: "column",
+            gap: "1.25rem",
+          }}
+        >
+          <div data-hero-enter="">
+            <Eyebrow>{ABOUT_EYEBROW}</Eyebrow>
+          </div>
+          <h1 data-hero-enter="" style={DISPLAY_HEADING_STYLE}>
+            {ABOUT_HEADING}
+          </h1>
+        </div>
+      </section>
+
+      {TEAM.map((member, index) => (
+        <section
+          key={member.name}
+          style={{ ...SECTION_STYLE, borderBottom: "1px solid var(--color-hairline)" }}
+        >
+          <div
             style={{
-              fontFamily: "var(--font-display)",
-              fontSize: "clamp(2.5rem, 5vw, 4rem)",
-              fontWeight: 500,
-              letterSpacing: "-0.03em",
-              color: "var(--color-ink)",
-              textAlign: "center",
-              margin: "0 0 4.5rem",
+              ...CONTAINER_STYLE,
+              display: "flex",
+              flexWrap: "wrap",
+              flexDirection: index % 2 === 0 ? "row" : "row-reverse",
+              gap: "3rem 5rem",
+              alignItems: "flex-start",
             }}
           >
-            About our team
-          </h1>
-
-          <div style={{ display: "flex", flexDirection: "column", gap: "4.5rem" }}>
-            {TEAM.map((person, i) => {
-              const isRight = i % 2 === 1;
-
-              const portrait = (
-                <div key="portrait">
-                  <Image
-                    src={person.portrait}
-                    alt={person.portraitAlt}
-                    placeholder="blur"
-                    sizes="(max-width: 768px) 100vw, 240px"
+            <div data-reveal="" style={{ flex: "0 1 380px", display: "flex", flexDirection: "column", gap: "0.75rem" }}>
+              <div
+                style={{
+                  position: "relative",
+                  aspectRatio: "4 / 5",
+                  overflow: "hidden",
+                  border: "1px solid var(--color-hairline-strong)",
+                  background: "var(--color-surface)",
+                }}
+              >
+                <Image
+                  src={member.portrait}
+                  alt={member.portraitAlt}
+                  fill
+                  sizes={PORTRAIT_SIZES}
+                  placeholder="blur"
+                  style={{ objectFit: "cover", filter: "grayscale(0.35) contrast(1.05)" }}
+                />
+                <ScanLine />
+              </div>
+              <span style={{ ...MONO_LABEL_STYLE, color: "var(--color-faint)" }}>
+                {String(index + 1).padStart(2, "0")} / {member.name}
+              </span>
+            </div>
+            <div
+              data-reveal=""
+              data-reveal-delay={0.1}
+              style={{ flex: "1 1 420px", display: "flex", flexDirection: "column", gap: "1.25rem" }}
+            >
+              <Eyebrow>{member.title}</Eyebrow>
+              <h2 style={SUBSECTION_HEADING_STYLE}>{member.name}</h2>
+              <p style={{ ...BODY_STYLE, maxWidth: "64ch" }}>{member.bio}</p>
+              <ul
+                style={{
+                  listStyle: "none",
+                  margin: 0,
+                  padding: 0,
+                  display: "flex",
+                  flexWrap: "wrap",
+                  gap: "0.5rem",
+                }}
+              >
+                {member.credentials.map((credential) => (
+                  <li
+                    key={credential}
                     style={{
-                      width: "100%",
-                      height: "auto",
-                      aspectRatio: "4 / 5",
-                      objectFit: "cover",
-                      borderRadius: "16px",
-                    }}
-                  />
-                </div>
-              );
-
-              const details = (
-                <div
-                  key="details"
-                  style={{
-                    textAlign: isRight ? "right" : "left",
-                    borderLeft: isRight ? "none" : "3px solid var(--color-brand)",
-                    borderRight: isRight ? "3px solid var(--color-brand)" : "none",
-                    paddingLeft: isRight ? 0 : "1.75rem",
-                    paddingRight: isRight ? "1.75rem" : 0,
-                  }}
-                >
-                  <span
-                    style={{
-                      display: "block",
-                      fontFamily: "var(--font-display)",
-                      fontSize: "0.6875rem",
-                      fontWeight: 600,
-                      letterSpacing: "0.14em",
-                      textTransform: "uppercase",
-                      color: "var(--color-brand)",
-                      marginBottom: "0.75rem",
-                    }}
-                  >
-                    {person.title}
-                  </span>
-                  <h2
-                    style={{
-                      fontFamily: "var(--font-display)",
-                      fontSize: "clamp(1.75rem, 3vw, 2.25rem)",
-                      fontWeight: 600,
-                      letterSpacing: "-0.02em",
-                      color: "var(--color-ink)",
-                      margin: "0 0 1.25rem",
-                    }}
-                  >
-                    {person.name}
-                  </h2>
-                  {/* Bio copy stays left-aligned regardless of which side this
-                      entry sits on — right-aligned paragraph text of this
-                      length would hurt readability, so only the short
-                      title/name/credentials lines alternate. */}
-                  <p
-                    style={{
-                      fontFamily: "var(--font-display)",
-                      fontSize: "1.0625rem",
-                      fontWeight: 400,
-                      lineHeight: 1.7,
+                      ...MONO_LABEL_STYLE,
+                      padding: "0.5rem 0.75rem",
+                      border: "1px solid var(--color-hairline-strong)",
                       color: "var(--color-subhead)",
-                      textAlign: "left",
-                      margin: "0 0 1.25rem",
                     }}
                   >
-                    {person.bio}
-                  </p>
-                  <p
-                    style={{
-                      fontFamily: "var(--font-display)",
-                      fontSize: "0.875rem",
-                      fontWeight: 500,
-                      fontVariant: "small-caps",
-                      letterSpacing: "0.03em",
-                      color: "var(--color-subhead)",
-                      margin: 0,
-                    }}
-                  >
-                    {person.credentials}
-                  </p>
-                </div>
-              );
-
-              return (
-                <div
-                  key={person.name}
-                  className="two-col-grid"
-                  style={{
-                    display: "grid",
-                    gridTemplateColumns: isRight ? "1fr 240px" : "240px 1fr",
-                    gap: "2.5rem",
-                    alignItems: "start",
-                    maxWidth: "960px",
-                    width: "100%",
-                    marginLeft: isRight ? "auto" : 0,
-                    marginRight: isRight ? 0 : "auto",
-                  }}
-                >
-                  {/* DOM order (not CSS `order`/`gridColumn`) drives which
-                      240px/1fr track each side lands in, so the mobile
-                      `.two-col-grid` override (single explicit column) still
-                      stacks both cleanly instead of leaving an item pinned
-                      to a now-nonexistent second column. */}
-                  {isRight ? (
-                    <>
-                      {details}
-                      {portrait}
-                    </>
-                  ) : (
-                    <>
-                      {portrait}
-                      {details}
-                    </>
-                  )}
-                </div>
-              );
-            })}
+                    {credential}
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
+        </section>
+      ))}
+
+      <section style={BAND_STYLE}>
+        <div
+          data-reveal=""
+          style={{
+            ...CONTAINER_STYLE,
+            paddingBlock: "clamp(3rem, 7vw, 4.5rem)",
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: "1.5rem",
+          }}
+        >
+          <h2 style={SUBSECTION_HEADING_STYLE}>{ABOUT_CTA_HEADING}</h2>
+          <CtaButton href="/contact">{ABOUT_CTA_LABEL} →</CtaButton>
         </div>
-      </main>
-    </div>
+      </section>
+    </PageShell>
   );
 }

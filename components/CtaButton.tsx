@@ -1,66 +1,73 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import Link from "next/link";
+import { isExternalHref } from "@/lib/navigation";
+
+type CtaVariant = "brand" | "outline";
 
 type CtaButtonProps = {
   href: string;
   children: ReactNode;
-  /** Icon rendered before the label, e.g. one of the wire-drawn illustrations at a small size. */
-  icon?: ReactNode;
-  variant?: "ink" | "brand";
-  size?: "sm" | "md";
+  variant?: CtaVariant;
+};
+
+const BASE_STYLE: CSSProperties = {
+  display: "inline-flex",
+  alignItems: "center",
+  justifyContent: "center",
+  gap: "0.5rem",
+  minHeight: "52px",
+  padding: "0 1.625rem",
+  fontFamily: "var(--font-sans)",
+  fontSize: "0.9375rem",
+  fontWeight: 700,
+  letterSpacing: "-0.005em",
+  textDecoration: "none",
+  whiteSpace: "nowrap",
+  boxSizing: "border-box",
+};
+
+const VARIANT_STYLES: Record<CtaVariant, CSSProperties> = {
+  brand: {
+    background: "var(--color-brand-on-dark)",
+    color: "var(--color-paper)",
+    border: "1px solid transparent",
+  },
+  outline: {
+    background: "transparent",
+    color: "var(--color-ink)",
+    border: "1px solid var(--color-hairline-strong)",
+  },
 };
 
 /**
- * Shared pill-shaped CTA link: internal routes render through `next/link`,
- * anything else (mailto, in-page anchors, external URLs) renders as a
- * plain anchor. Used for the simple label-plus-arrow CTAs across the
- * homepage, Grinbuck3D, and ClickIT — the multi-line CTA cards (e.g.
- * ClickIT's closing pair) stay bespoke, since their content shape (a
- * heading plus a subtext line) doesn't fit this component.
+ * Square-cornered CTA link used across every page. Internal routes render
+ * through `next/link`; external URLs open in a new tab; anything else
+ * (mailto, in-page anchors) renders as a plain anchor.
+ *
+ * @param href - Link target.
+ * @param children - Button label.
+ * @param variant - `"brand"` (solid green, default) or `"outline"`.
  */
-export function CtaButton({ href, children, icon, variant = "brand", size = "md" }: CtaButtonProps) {
-  const style = {
-    display: "inline-flex",
-    alignItems: "center",
-    gap: "0.5rem",
-    padding: size === "sm" ? "0.75rem 1.5rem" : "0.875rem 1.75rem",
-    background: variant === "brand" ? "var(--color-brand)" : "var(--color-ink)",
-    color: "var(--color-paper)",
-    fontFamily: "var(--font-noto-sans)",
-    fontSize: "0.9375rem",
-    fontWeight: 700,
-    letterSpacing: "-0.01em",
-    textDecoration: "none",
-    borderRadius: "6px",
-    whiteSpace: "nowrap" as const,
-  };
+export function CtaButton({ href, children, variant = "brand" }: CtaButtonProps) {
+  const style = { ...BASE_STYLE, ...VARIANT_STYLES[variant] };
+  const className = `btn-cta btn-cta-${variant}`;
 
-  const content = (
-    <>
-      {icon}
-      {children}
-    </>
-  );
-
-  const isInternalRoute = href.startsWith("/");
-
-  if (isInternalRoute) {
+  if (href.startsWith("/")) {
     return (
-      <Link className="btn-cta" href={href} style={style}>
-        {content}
+      <Link className={className} href={href} style={style}>
+        {children}
       </Link>
     );
   }
 
-  const isExternal = href.startsWith("http");
   return (
     <a
-      className="btn-cta"
+      className={className}
       href={href}
       style={style}
-      {...(isExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+      {...(isExternalHref(href) ? { target: "_blank", rel: "noopener noreferrer" } : {})}
     >
-      {content}
+      {children}
     </a>
   );
 }

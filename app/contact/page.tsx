@@ -11,7 +11,6 @@ export const metadata: Metadata = {
 export default function ContactPage() {
   return (
     <FormPageLayout
-      navLinks={[{ label: "Home", href: "/" }]}
       eyebrow="Contact"
       heading="Get in touch."
       intro={["Tell us what's on your mind and we'll get back to you."]}
