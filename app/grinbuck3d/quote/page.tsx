@@ -8,14 +8,10 @@ export const metadata: Metadata = {
     "Request a quote from Grinbuck3D for prototyping or a production run.",
 };
 
-/** `/grinbuck3d/quote` route — manufacturing enquiry form for prototyping and production-run requests. */
+/** `/grinbuck3d/quote` route: manufacturing enquiry form for prototyping and production-run requests. */
 export default function Grinbuck3dQuotePage() {
   return (
     <FormPageLayout
-      navLinks={[
-        { label: "ClickIT", href: "/grinbuck3d/clickit" },
-        { label: "Home", href: "/" },
-      ]}
       eyebrow="Grinbuck3D / Production Enquiry"
       heading="Get a quote."
       intro={[

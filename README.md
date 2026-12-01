@@ -1,6 +1,6 @@
 # grinbuck-technologies-web
 
-Public-facing landing page for Grinbuck Technologies Inc., covering the homepage, the Grinbuck3D manufacturing venture, the ClickIT product, and the team's About and Contact pages.
+Public-facing site for Grinbuck Technologies Inc., covering the homepage, the Grinbuck3D manufacturing venture, the ClickIT product, the team's About and Contact pages, and the Terms of Service and Privacy Policy.
 
 **Company:** Grinbuck Technologies Inc., Victoria, BC  
 **Stack:** Next.js 16, React 19, TypeScript, Tailwind CSS 4, GSAP, Lenis, Resend
@@ -12,13 +12,15 @@ Public-facing landing page for Grinbuck Technologies Inc., covering the homepage
 ```
 grinbuck-technologies-web/
 ├── app/
-│   ├── layout.tsx                          # Font loading, metadata, SmoothScroll wrapper, scroll-restoration script
+│   ├── layout.tsx                          # Noto font loading, metadata, SmoothScroll wrapper, scroll-restoration script
 │   ├── page.tsx                            # `/`
-│   ├── globals.css                         # Tailwind v4 @theme design tokens, grain overlay, hover states
+│   ├── globals.css                         # Tailwind v4 @theme dark tokens, grain overlay, hover states, motion keyframes
 │   ├── about/
 │   │   ├── page.tsx                        # `/about`
 │   │   └── images/                         # Founder portrait JPEGs
 │   ├── contact/page.tsx                    # `/contact`
+│   ├── terms/page.tsx                      # `/terms`
+│   ├── privacy/page.tsx                    # `/privacy`
 │   └── grinbuck3d/
 │       ├── page.tsx                        # `/grinbuck3d`
 │       ├── quote/page.tsx                  # `/grinbuck3d/quote`
@@ -27,28 +29,33 @@ grinbuck-technologies-web/
 │           ├── quote/page.tsx              # `/grinbuck3d/clickit/quote`
 │           └── pilot-kit/page.tsx          # `/grinbuck3d/clickit/pilot-kit`
 ├── components/
-│   ├── HomeClient.tsx                      # Homepage: hero, ventures index, About teaser, scroll reveals
-│   ├── Grinbuck3dClient.tsx                # Grinbuck3D landing page content and reveals
-│   ├── ClickitClient.tsx                   # ClickIT landing page content and reveals
-│   ├── Nav.tsx                             # Sticky nav, Lenis-driven anchor/route scrolling
+│   ├── PageShell.tsx                       # Nav + RevealScope-wrapped <main> + SiteFooter, used by every route
+│   ├── Nav.tsx                             # Sticky nav (Ventures, About, Contact), Lenis scroll to #ventures on `/`
+│   ├── SiteFooter.tsx                      # Footer link groups (ventures, company, legal)
+│   ├── RevealScope.tsx                     # All GSAP scroll motion, driven by data attributes (see lib/reveal.ts)
 │   ├── SmoothScroll.tsx                    # ReactLenis wrapper, synced to GSAP ticker, reduced-motion aware
+│   ├── VentureCard.tsx                     # Homepage venture tile
+│   ├── LegalPage.tsx                       # Shared layout for /terms and /privacy
+│   ├── CtaButton.tsx                       # Square CTA link, brand or outline variant
+│   ├── Eyebrow.tsx, StatusDot.tsx          # Small shared UI pieces
 │   ├── Wordmark.tsx                        # Two-color "grinbuck" wordmark
-│   ├── CtaButton.tsx                       # Shared pill CTA link
 │   ├── BeatStack.tsx                       # Stacks short prose "beats" instead of one dense paragraph
-│   ├── forms/                              # FormPageLayout, fields, and one component per form
-│   └── illustrations/                      # Wire-drawn SVG icon set, one file per icon
+│   ├── motion/                             # Decorative CSS motion graphics (WireCube, Ticker, VentureMotif, ToolpathPreview, ClickPulse, ScanLine)
+│   └── forms/                              # FormPageLayout, fields, and one component per form
 ├── lib/
-│   ├── ventures.ts                         # Homepage venture list
-│   ├── subBrands.ts                        # Grinbuck3D product lines
+│   ├── content/                            # Page copy: home, grinbuck3d, clickit, about, legal
+│   ├── ventures.ts                         # Venture list (array-based)
+│   ├── subBrands.ts                        # Grinbuck3D product lines (array-based)
 │   ├── clickitProducts.ts                  # ClickIT's product and sound variants
-│   ├── constants.ts                        # Contact email, nav/scroll/animation timing constants
-│   ├── typography.ts                       # Shared eyebrow/label text style
+│   ├── navigation.ts                       # Nav items, footer groups, active-state helper
+│   ├── constants.ts                        # Site info, layout, scroll and animation constants
+│   ├── typography.ts                       # Shared text styles
+│   ├── styles.ts                           # Shared layout styles (container, grids, bands)
+│   ├── reveal.ts                           # Data-attribute names RevealScope animates
 │   ├── gsap.ts                             # Single GSAP registration point
 │   ├── resend.ts                           # sendInquiryEmail, shared Resend send call for every form
 │   └── actions/                            # Server actions and shared form state type
-└── public/
-    ├── fonts/GeneralSans-Variable.woff2    # Self-hosted variable font (weight axis 200-700)
-    └── ...                                 # Wordmarks, logos, OG image, venture logos
+└── public/                                 # Wordmarks, logos, OG image, venture logos
 ```
 
 ---
@@ -65,8 +72,10 @@ grinbuck-technologies-web/
 | `/grinbuck3d/clickit` | ClickIT product marketing page, a sub-brand under Grinbuck3D |
 | `/grinbuck3d/clickit/quote` | ClickIT quote and shop request form (personal, training, or bulk order) |
 | `/grinbuck3d/clickit/pilot-kit` | ClickIT pilot-kit quote request form, for institutions |
+| `/terms` | Terms of Service (draft, pending legal review) |
+| `/privacy` | Privacy Policy (draft, pending legal review) |
 
-There is no dedicated `/grinbuck3d/clickit/shop` route. "Shop the clicker" CTAs on the ClickIT page point to `/grinbuck3d/clickit/quote`.
+The nav lists Ventures, About, and Contact. Ventures links to `/#ventures` and stays active on every `/grinbuck3d` page, so Grinbuck3D doesn't get its own nav slot. There is no dedicated `/grinbuck3d/clickit/shop` route. "Shop the clicker" CTAs on the ClickIT page point to `/grinbuck3d/clickit/quote`.
 
 ---
 
@@ -95,7 +104,7 @@ Four forms send transactional email through one shared helper, `sendInquiryEmail
 | ClickIT quote and shop | `/grinbuck3d/clickit/quote` | `components/forms/ClickitQuoteForm.tsx` |
 | ClickIT pilot kit | `/grinbuck3d/clickit/pilot-kit` | `components/forms/PilotKitForm.tsx` |
 
-Each form is a Next.js server action in `lib/actions/inquiries.ts`. All four validate their required fields and a basic email pattern, then call `sendInquiryEmail`, which sends from `Grinbuck Technologies <grinbuck.web@tabmonk.com>` to the address in `CONTACT_EMAIL` (`lib/constants.ts`, currently `admin@grinbuck.com`), with the submitter's own address set as `replyTo`. Shared submit and success or error UI state comes from `lib/actions/formState.ts`; the three dedicated quote and pilot-kit pages share a page shell, `components/forms/FormPageLayout.tsx`.
+Each form is a Next.js server action in `lib/actions/inquiries.ts`. All four validate their required fields and a basic email pattern, then call `sendInquiryEmail`, which sends from `Grinbuck Technologies <grinbuck.web@tabmonk.com>` to the address in `CONTACT_EMAIL` (`lib/constants.ts`, currently `admin@grinbuck.com`), with the submitter's own address set as `replyTo`. Shared submit and success or error UI state comes from `lib/actions/formState.ts`; all four form pages share a page shell, `components/forms/FormPageLayout.tsx`.
 
 Sending requires a `RESEND_API_KEY` environment variable (see `.env.example`) and a Resend-verified sending domain for `grinbuck.web@tabmonk.com`. Without a key configured, the build still succeeds, since the Resend client only throws when a send is actually attempted.
 
@@ -103,21 +112,32 @@ Sending requires a `RESEND_API_KEY` environment variable (see `.env.example`) an
 
 ## Design System
 
+Dark, engineering-styled theme: near-black surfaces, hairline rules, blueprint and dot grids, square corners everywhere, and one green accent.
+
 | Token | Value | Role |
 |---|---|---|
+| `--color-paper` | `#07090A` | Page background |
+| `--color-surface` / `--color-surface-raised` | `#0B0E0D` / `#0D1110` | Panels, bands, form cards |
+| `--color-ink` | `#E9EEE8` | Headings and primary text |
+| `--color-subhead` / `--color-muted` / `--color-faint` | `#B9C3BC` / `#8A968E` / `#5E6B63` | Body, metadata, decoration |
+| `--color-hairline` / `--color-hairline-strong` | `#1C2420` / `#2C3A32` | Rules and borders |
 | `--color-brand` | `oklch(0.424 0.112 145.6)` (hex `#4A7C2F`) | The one accent color, shared by every Grinbuck-family property |
-| `--color-brand-on-dark` | `oklch(0.72 0.16 145.6)` | Same hue, lightened for text on dark backgrounds |
-| `--color-brand-tint` | `oklch(0.96 0.02 145.6)` | Light tonal tint for panel and band backgrounds |
-
-`--color-brand` shifts to a richer green under `prefers-color-scheme: dark`. Base page tokens (`--color-paper`, `--color-ink`, `--color-hairline`, `--color-subhead`, `--color-muted`) hold the neutral palette used site-wide, including `/about` and `/contact`. A second, cooler set (`--color-home-*`) is scoped to the homepage redesign (`/`, `/grinbuck3d`, `/grinbuck3d/clickit`); `--color-home-accent` is the same brand green, not a second color.
+| `--color-brand-on-dark` | `oklch(0.72 0.16 145.6)` | Same hue, lightened for text and fills on dark (WCAG AA on `--color-paper`) |
+| `--color-status-pending` | `#D9A441` | "In Development" status and the legal draft notice only |
 
 | Role | Family | Scope |
 |---|---|---|
-| Display (default) | General Sans, variable, self-hosted at `public/fonts/` | Site-wide default, including `/about` and `/contact` |
-| Body and headings | Noto Sans, `next/font/google` | `/`, `/grinbuck3d`, `/grinbuck3d/clickit` only |
-| Eyebrows and labels | Noto Sans Mono, `next/font/google`, exposed as `var(--font-mono)` | Same three redesign pages |
+| Body and headings | Noto Sans, `next/font/google`, `var(--font-sans)` | Site-wide |
+| Eyebrows, labels, data | Noto Sans Mono, `next/font/google`, `var(--font-mono)` | Site-wide |
 
-`components/illustrations/` holds a set of wire-drawn SVG icons, each a single continuous stroke with no fill. Every icon renders through the shared `Wire` wrapper and `IllustrationProps` contract (`types.ts`), so `color`, defaulting to `currentColor`, is the only thing that varies between instances.
+Shared text styles live in `lib/typography.ts` and shared layout styles in `lib/styles.ts`; page copy lives in `lib/content/`, so pages are layout only.
+
+### Motion
+
+- **Ambient graphics** (`components/motion/`) are pure CSS keyframe loops defined in `globals.css`: the homepage wireframe cube and capabilities ticker, each venture card's motif (printed layers, growth bars, IN to CA route), the Grinbuck3D toolpath preview, the ClickIT click pulse, and the About portrait scan line. All are `aria-hidden`.
+- **Scroll motion** runs through one client component, `RevealScope`, wrapped around every page's `<main>` by `PageShell`. Pages opt elements in with data attributes (`data-reveal`, `data-reveal-delay`, `data-reveal-bar`, `data-hero-enter`, `data-hero-exit` inside a `data-hero-section`), so pages stay server components.
+- **Reduced motion** disables every CSS animation in `globals.css`, and RevealScope registers its tweens through `gsap.matchMedia`, so nothing is left hidden.
+- **First viewport.** On `/`, the hero and the ticker together fill exactly `100svh` minus the nav, so the ventures section always starts below the fold.
 
 ---
 
@@ -181,13 +201,14 @@ This repo is standalone, not a pnpm workspace, so there is no `--filter` target 
 ## Key Technical Decisions
 
 - **Native scroll, no scene-snap.** The site was fully redesigned off an earlier scene-snap, curtain-wipe, cork-pinboard concept. The page body scrolls normally; Lenis (`components/SmoothScroll.tsx`) smooths the feel, and GSAP `ScrollTrigger` drives reveal-on-scroll animations only, never scroll itself.
-- **One accent color.** `--color-brand` is shared by every Grinbuck-family property (grinbuck.com, Grinbuck3D, ClickIT, tabMonk, QP Quintet). `--color-brand-on-dark` and `--color-brand-tint` are tonal variants of the same hue, not separate colors.
-- **Two typography scopes.** General Sans is the site-wide default display font. Noto Sans and Noto Sans Mono are scoped to the three homepage-redesign pages only, `/`, `/grinbuck3d`, and `/grinbuck3d/clickit`.
+- **One accent color.** `--color-brand` is shared by every Grinbuck-family property (grinbuck.com, Grinbuck3D, ClickIT, tabMonk, QP Quintet). `--color-brand-on-dark` and `--color-brand-mid` are tonal variants of the same hue, not separate colors.
+- **One type system.** Noto Sans and Noto Sans Mono are used site-wide. The self-hosted General Sans font was removed in the dark redesign.
+- **Scroll motion by data attribute.** `RevealScope` is the only place scroll-linked GSAP tweens are created. Pages mark elements with the attributes in `lib/reveal.ts` instead of writing their own `useGSAP` blocks.
+- **Legal pages are drafts.** `/terms` and `/privacy` render from `lib/content/legal.ts`. Bracketed text is a placeholder for counsel; remove `LEGAL_DRAFT_NOTICE` once reviewed.
 - **Ventures and sub-brands are array-based.** `lib/ventures.ts` and `lib/subBrands.ts` must never collapse to a single object, regardless of how many entries exist, so adding a venture is a one-line change with no other code touched.
 - **All form email goes through one helper.** Every form's server action calls `sendInquiryEmail` (`lib/resend.ts`) rather than calling the Resend SDK directly, so the send call and error handling live in one place.
 - **Scroll restoration is set to manual.** `app/layout.tsx` sets `history.scrollRestoration = "manual"` in a blocking inline script so a reload always starts at the top, since Lenis otherwise adopts whatever scroll position the browser tries to restore before it mounts.
 - **No dedicated shop route.** "Shop" CTAs on the ClickIT page route to `/grinbuck3d/clickit/quote`. There is no separate `/grinbuck3d/clickit/shop` page.
-- **Illustrations share one wrapper.** Every icon in `components/illustrations/` renders through the shared `Wire` `<svg>` wrapper and the `IllustrationProps` contract, so instances differ only by `color`.
 - **Inline styles over utility classes.** Layout and animation-relevant geometry stay co-located with the component that owns them. Tailwind is used mainly for the `@theme` token block in `app/globals.css` and a few responsive overrides.
 
 ---
@@ -209,4 +230,4 @@ This repo is standalone, not a pnpm workspace, so there is no `--filter` target 
 
 ---
 
-*Last updated: August 11, 2026. Founder portraits added to /about, and this README rewritten from scratch to match the grinbuck-platform documentation pattern.*
+*Last updated: November 30, 2026. Dark tech redesign across every route (issue #7), new /terms and /privacy pages, and README updated to match.*

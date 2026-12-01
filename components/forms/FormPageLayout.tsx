@@ -1,127 +1,70 @@
-import Link from "next/link";
-import { SECTION_MAX_WIDTH, SECTION_PADDING_X } from "@/lib/constants";
-import { Nav } from "@/components/Nav";
+import type { ReactNode } from "react";
+import { PageShell } from "@/components/PageShell";
+import { Eyebrow } from "@/components/Eyebrow";
+import { BLUEPRINT_GRID_STYLE, CONTAINER_STYLE } from "@/lib/styles";
+import { BODY_STYLE, SECTION_HEADING_STYLE } from "@/lib/typography";
 
 type FormPageLayoutProps = {
-  navLinks: { label: string; href: string }[];
   eyebrow: string;
   heading: string;
   intro: string[];
-  children: React.ReactNode;
+  children: ReactNode;
 };
 
 /**
- * Shared shell for the site's in-house form pages (pilot-kit and quote
- * requests): Nav, a compact hero (eyebrow, heading, short intro beats),
- * the form itself, and the standard footer. Keeps the three form pages
- * visually and structurally consistent without tripling the boilerplate.
+ * Shared layout for the site's form pages (contact, quotes, pilot kit):
+ * heading and intro on the left, the form in a bordered panel on the
+ * right, stacking on narrow screens.
+ *
+ * @param eyebrow - Label above the heading.
+ * @param heading - Page h1.
+ * @param intro - Short intro paragraphs.
+ * @param children - The form.
  */
-export function FormPageLayout({ navLinks, eyebrow, heading, intro, children }: FormPageLayoutProps) {
+export function FormPageLayout({ eyebrow, heading, intro, children }: FormPageLayoutProps) {
   return (
-    <div>
-      <Nav homeHref="/" links={navLinks} />
-
-      <main>
-        <section
+    <PageShell>
+      <section style={{ ...BLUEPRINT_GRID_STYLE, borderBottom: "1px solid var(--color-hairline)" }}>
+        <div
           style={{
-            background: "var(--color-paper)",
-            padding: `clamp(2.5rem, 6vh, 4rem) ${SECTION_PADDING_X} clamp(3rem, 8vh, 5rem)`,
+            ...CONTAINER_STYLE,
+            paddingBlock: "clamp(3.5rem, 8vw, 6rem)",
             display: "flex",
-            justifyContent: "center",
+            flexWrap: "wrap",
+            alignItems: "flex-start",
+            gap: "3rem 5rem",
           }}
         >
-          <div style={{ maxWidth: SECTION_MAX_WIDTH, width: "100%" }}>
-            <div
-              style={{
-                fontFamily: "var(--font-mono)",
-                fontSize: "11px",
-                letterSpacing: "0.12em",
-                textTransform: "uppercase",
-                color: "var(--color-subhead)",
-                marginBottom: "0.75rem",
-              }}
-            >
-              {eyebrow}
+          <div style={{ flex: "1 1 320px", display: "flex", flexDirection: "column", gap: "1.25rem" }}>
+            <div data-hero-enter="">
+              <Eyebrow>{eyebrow}</Eyebrow>
             </div>
-            <h1
-              style={{
-                fontFamily: "var(--font-noto-sans)",
-                fontSize: "clamp(2rem, 4.5vw, 3rem)",
-                fontWeight: 800,
-                letterSpacing: "-0.02em",
-                lineHeight: 1.1,
-                color: "var(--color-ink)",
-                margin: "0 0 1rem",
-                maxWidth: "680px",
-              }}
-            >
+            <h1 data-hero-enter="" style={SECTION_HEADING_STYLE}>
               {heading}
             </h1>
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                gap: "0.5rem",
-                maxWidth: "600px",
-                marginBottom: "2.5rem",
-              }}
-            >
+            <div data-hero-enter="" style={{ display: "flex", flexDirection: "column", gap: "0.75rem", maxWidth: "46ch" }}>
               {intro.map((line) => (
-                <p
-                  key={line}
-                  style={{
-                    fontFamily: "var(--font-noto-sans)",
-                    fontWeight: 400,
-                    fontSize: "1.0625rem",
-                    lineHeight: 1.55,
-                    color: "var(--color-subhead)",
-                    margin: 0,
-                  }}
-                >
+                <p key={line} style={BODY_STYLE}>
                   {line}
                 </p>
               ))}
             </div>
-
+          </div>
+          <div
+            data-hero-enter=""
+            style={{
+              flex: "1 1 420px",
+              maxWidth: "620px",
+              background: "var(--color-surface)",
+              border: "1px solid var(--color-hairline-strong)",
+              padding: "clamp(1.5rem, 4vw, 2.5rem)",
+              boxSizing: "border-box",
+            }}
+          >
             {children}
           </div>
-        </section>
-      </main>
-
-      <footer
-        style={{
-          borderTop: "1px solid var(--color-hairline)",
-          padding: "2rem clamp(1.5rem, 4vw, 4rem)",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          background: "var(--color-paper)",
-        }}
-      >
-        <span
-          style={{
-            fontFamily: "var(--font-display)",
-            fontSize: "0.8125rem",
-            color: "var(--color-ink)",
-            opacity: 0.65,
-          }}
-        >
-          © {new Date().getFullYear()} Grinbuck Technologies Inc.
-        </span>
-        <Link
-          href="/contact"
-          className="footer-link"
-          style={{
-            fontFamily: "var(--font-display)",
-            fontSize: "0.8125rem",
-            color: "var(--color-ink)",
-            textDecoration: "none",
-            opacity: 0.65,
-          }}
-        >
-          Contact
-        </Link>
-      </footer>
-    </div>
+        </div>
+      </section>
+    </PageShell>
   );
 }

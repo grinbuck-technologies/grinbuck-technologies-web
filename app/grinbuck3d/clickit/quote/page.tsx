@@ -8,14 +8,10 @@ export const metadata: Metadata = {
     "Order ClickIT: personal purchase, dog training, bulk order, or a retail and wholesale enquiry.",
 };
 
-/** `/grinbuck3d/clickit/quote` route — general quote/shop request form: personal purchase, training, or bulk order. */
+/** `/grinbuck3d/clickit/quote` route: general quote/shop request form: personal purchase, training, or bulk order. */
 export default function ClickitQuotePage() {
   return (
     <FormPageLayout
-      navLinks={[
-        { label: "ClickIT", href: "/grinbuck3d/clickit" },
-        { label: "Home", href: "/" },
-      ]}
       eyebrow="ClickIT / Shop"
       heading="Shop the clicker."
       intro={[
